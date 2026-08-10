@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Field Notebook — Natural Resources Quiz</title>
+<style>
+  :root{
+    --paper:#EDE9DC;
+    --paper-dark:#E2DCC8;
+    --ink:#1E2A24;
+    --ink-soft:#3E4A42;
+    --pine:#2F4A3D;
+    --pine-dark:#20342A;
+    --water:#2C5F74;
+    --water-light:#4C89A0;
+    --rust:#7A4B2E;
+    --gold:#A9862F;
+    --line:#C9C2AA;
+    --good:#3F6E52;
+    --bad:#8C3B2E;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    background-image:
+      repeating-radial-gradient(circle at 15% 20%, transparent 0, transparent 38px, rgba(47,74,61,0.05) 39px, rgba(47,74,61,0.05) 40px),
+      repeating-radial-gradient(circle at 85% 80%, transparent 0, transparent 52px, rgba(122,75,46,0.05) 53px, rgba(122,75,46,0.05) 54px);
+    color:var(--ink);
+    font-family:'Segoe UI', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:28px 16px 60px;
+  }
+  .display{
+    font-family:'Rockwell','Roboto Slab', Georgia, serif;
+  }
+  .mono{
+    font-family:'Consolas','SF Mono','Courier New',monospace;
+  }
+  .wrap{
+    width:100%;
+    max-width:720px;
+  }
+  /* ---- Masthead ---- */
+  .masthead{
+    border:2px solid var(--pine);
+    border-radius:4px;
+    padding:22px 24px 18px;
+    background:var(--paper-dark);
+    position:relative;
+    margin-bottom:22px;
+    overflow:hidden;
+  }
+  .masthead::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image:
+      radial-gradient(circle at 50% 120%, transparent 40px, transparent 55px, rgba(44,95,116,0.08) 56px, rgba(44,95,116,0.08) 58px, transparent 59px),
+      radial-gradient(circle at 50% 120%, transparent 90px, transparent 105px, rgba(44,95,116,0.06) 106px, rgba(44,95,116,0.06) 108px, transparent 109px),
+      radial-gradient(circle at 50% 120%, transparent 140px, transparent 155px, rgba(44,95,116,0.04) 156px, rgba(44,95,116,0.04) 158px, transparent 159px);
+    pointer-events:none;
+  }
+  .masthead-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    font-size:11px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    position:relative;
+    z-index:1;
+  }
+  .masthead h1{
+    font-size:28px;
+    margin:8px 0 4px;
+    color:var(--pine);
+    letter-spacing:0.01em;
+    position:relative;
+    z-index:1;
+  }
+  .masthead p.sub{
+    margin:0;
+    font-size:14px;
+    color:var(--ink-soft);
+    position:relative;
+    z-index:1;
+  }
+  /* ---- Cards / panels ---- */
+  .panel{
+    border:1px solid var(--line);
+    border-radius:4px;
+    background:rgba(255,255,255,0.35);
+    padding:22px;
+    margin-bottom:16px;
+  }
+  label.field-label{
+    display:block;
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  input[type=text]{
+    width:100%;
+    font-size:17px;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:inherit;
+  }
+  input[type=text]:focus{outline:2px solid var(--water); outline-offset:1px;}
+  button{
+    font-family:inherit;
+    cursor:pointer;
+    border:none;
+  }
+  .btn{
+    background:var(--pine);
+    color:var(--paper);
+    padding:11px 22px;
+    border-radius:3px;
+    font-size:15px;
+    font-weight:600;
+    letter-spacing:0.02em;
+  }
+  .btn:hover{background:var(--pine-dark);}
+  .btn:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+  .btn:disabled{background:#9a9a8f; cursor:not-allowed;}
+  .btn.secondary{
+    background:transparent;
+    color:var(--pine);
+    border:1px solid var(--pine);
+  }
+  .btn.secondary:hover{background:rgba(47,74,61,0.08);}
+  .btn.small{padding:7px 14px;font-size:13px;}
+  .row{display:flex;gap:10px;flex-wrap:wrap;}
+  /* ---- Station grid ---- */
+  .stations{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+  @media(max-width:520px){ .stations{grid-template-columns:1fr;} }
+  .station-card{
+    border:1px solid var(--line);
+    border-radius:4px;
+    background:rgba(255,255,255,0.4);
+    padding:16px;
+    text-align:left;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    transition:transform .12s ease, border-color .12s ease;
+  }
+  .station-card:hover{border-color:var(--water); transform:translateY(-2px);}
+  .station-num{
+    font-family:'Rockwell','Roboto Slab',Georgia,serif;
+    font-size:12px;
+    color:var(--gold);
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+  }
+  .station-title{
+    font-family:'Rockwell','Roboto Slab',Georgia,serif;
+    font-size:17px;
+    color:var(--pine);
+  }
+  .station-meta{font-size:12px;color:var(--ink-soft);}
+  .station-best{font-size:12px; color:var(--water); font-weight:600;}
+  /* ---- Gauge (signature element) ---- */
+  .gauge-wrap{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:18px;
+  }
+  .gauge{
+    width:34px;
+    height:110px;
+    border:2px solid var(--pine);
+    border-radius:6px;
+    position:relative;
+    overflow:hidden;
+    background:var(--paper);
+    flex-shrink:0;
+  }
+  .gauge-fill{
+    position:absolute;
+    bottom:0;left:0;right:0;
+    background:linear-gradient(to top, var(--water), var(--water-light));
+    transition:height .4s ease;
+  }
+  .gauge-ticks{
+    position:absolute;inset:0;
+    background-image:repeating-linear-gradient(to top, transparent 0 17px, rgba(30,42,36,0.25) 17px 18px);
+  }
+  .gauge-info{flex:1;}
+  .gauge-info .q-count{
+    font-family:'Rockwell','Roboto Slab',Georgia,serif;
+    font-size:14px;
+    color:var(--pine);
+  }
+  .gauge-info .score-live{font-size:12px;color:var(--ink-soft);}
+  /* ---- Question card ---- */
+  .qcard{
+    border:1px solid var(--line);
+    border-radius:4px;
+    background:rgba(255,255,255,0.45);
+    padding:22px;
+  }
+  .qcard .qnum{
+    font-size:12px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:8px;
+  }
+  .qcard .qtext{
+    font-size:19px;
+    line-height:1.4;
+    color:var(--ink);
+    margin-bottom:16px;
+  }
+  .opt{
+    display:block;
+    width:100%;
+    text-align:left;
+    padding:12px 14px;
+    margin-bottom:8px;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background:var(--paper);
+    font-size:15px;
+    color:var(--ink);
+  }
+  .opt:hover:not(:disabled){border-color:var(--water);}
+  .opt.correct{border-color:var(--good); background:rgba(63,110,82,0.15); font-weight:600;}
+  .opt.incorrect{border-color:var(--bad); background:rgba(140,59,46,0.13);}
+  .opt:disabled{cursor:default;}
+  .feedback{
+    margin-top:6px;
+    font-size:14px;
+    color:var(--ink-soft);
+    min-height:20px;
+  }
+  /* ---- Results ---- */
+  .score-big{
+    font-family:'Rockwell','Roboto Slab',Georgia,serif;
+    font-size:44px;
+    color:var(--pine);
+    margin:4px 0;
+  }
+  .missed-item{
+    border-left:3px solid var(--rust);
+    padding:8px 12px;
+    margin-bottom:8px;
+    font-size:14px;
+    background:rgba(255,255,255,0.3);
+  }
+  .missed-item .m-q{font-weight:600;margin-bottom:3px;}
+  .missed-item .m-a{color:var(--good);}
+  /* ---- Teacher dashboard ---- */
+  table.ledger{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+  }
+  table.ledger th, table.ledger td{
+    border-bottom:1px solid var(--line);
+    padding:8px 6px;
+    text-align:left;
+  }
+  table.ledger th{
+    text-transform:uppercase;
+    font-size:11px;
+    letter-spacing:0.06em;
+    color:var(--ink-soft);
+  }
+  .badge{
+    display:inline-block;
+    padding:2px 7px;
+    border-radius:10px;
+    font-size:11px;
+    font-weight:600;
+  }
+  .badge.high{background:rgba(63,110,82,0.18);color:var(--good);}
+  .badge.mid{background:rgba(169,134,47,0.2);color:var(--gold);}
+  .badge.low{background:rgba(140,59,46,0.15);color:var(--bad);}
+  .footer-link{
+    margin-top:24px;
+    font-size:12px;
+    color:var(--ink-soft);
+    text-decoration:underline;
+    cursor:pointer;
+    background:none;
+  }
+  .empty-note{font-size:13px;color:var(--ink-soft);font-style:italic;}
+  .top-nav{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:14px;
+    font-size:13px;
+  }
+  .link-btn{
+    background:none;
+    color:var(--water);
+    text-decoration:underline;
+    font-size:13px;
+    padding:0;
+  }
+  .contour-divider{
+    height:10px;
+    margin:18px 0;
+    background-image:repeating-linear-gradient(to right, transparent 0 6px, var(--line) 6px 7px);
+    opacity:0.6;
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ---------------- Teacher access ----------------
+   Change this passcode to whatever you want students to NOT know. */
+const TEACHER_PASSCODE = 'agteach26';
+
+/* ---------------- Content: Units / Stations ---------------- */
+const UNITS = [
+  { id:'ch13', num:'Station 1', title:'Water Supply & Water Users', icon:'💧',
+    questions:[
+      {q:"What is another name for the water cycle?", options:["Hydrologic cycle","Carbon cycle","Nitrogen cycle","Erosion cycle"], correct:0},
+      {q:"The movement of water into the atmosphere as vapor from a liquid surface is called:", options:["Evaporation","Sublimation","Transpiration","Percolation"], correct:0},
+      {q:"Ice turning directly into vapor without ever becoming liquid is called:", options:["Sublimation","Evaporation","Condensation","Precipitation"], correct:0},
+      {q:"Rain, sleet, hail, or snow falling to earth is called:", options:["Meteoric water","Runoff","Snowmelt","Groundwater"], correct:0},
+      {q:"Water that soaks into the soil eventually becomes part of the:", options:["Groundwater supply","Atmosphere","Zone of aeration only","Surface reservoir"], correct:0},
+      {q:"The layer of soil filled with air spaces, located above the water table, is the:", options:["Zone of aeration","Aquifer","Watershed","Reservoir"], correct:0},
+      {q:"Building canals and ditches to flood or furrow a field describes:", options:["Surface irrigation","Drip irrigation","Stationary sprinkler irrigation","Semiportable sprinkler irrigation"], correct:0},
+      {q:"Burying waterlines underground with only the sprinkler heads exposed describes:", options:["Stationary irrigation sprinkler","Surface irrigation","Drip irrigation","Furrow irrigation"], correct:0},
+      {q:"Individual \"drippers\" feeding water to single plants describes:", options:["Drip irrigation","Surface irrigation","Semiportable sprinkler","Stationary sprinkler"], correct:0},
+      {q:"Roughly what share of U.S. water withdrawal goes to agriculture?", options:["About 42%","About 13%","About 81%","About 5%"], correct:0},
+      {q:"About what percentage of the world's water is stored in the oceans and seas?", options:["About 97%","About 2%","About 42%","About 81%"], correct:0},
+      {q:"About what percentage of Earth's water is freshwater?", options:["About 2%","About 97%","About 19%","About 13%"], correct:0},
+      {q:"What energy source powers the hydrologic cycle?", options:["Solar energy","Wind energy","Geothermal energy","Tidal energy"], correct:0},
+      {q:"The evaporation of water from plants through tiny leaf openings is called:", options:["Transpiration","Sublimation","Percolation","Runoff"], correct:0},
+      {q:"Rain that does not soak in and instead moves downhill across the surface is called:", options:["Runoff","Meteoric water","Snowmelt","Groundwater"], correct:0},
+      {q:"The top of the aquifer area, where wells are drilled, is called the:", options:["Water table","Zone of aeration","Reservoir","Watershed"], correct:0},
+      {q:"About how many gallons of water are in one cubic foot?", options:["7.48 gallons","27.1 gallons","1.5 gallons","100 gallons"], correct:0},
+      {q:"Furrow irrigation is most commonly used in which settings?", options:["Orchards and truck farming","Golf courses","Greenhouses only","Residential lawns"], correct:0},
+      {q:"According to the USDA, roughly what share of irrigation water actually reaches the crop it was meant for?", options:["About 1 in 4 gallons (25%)","Nearly all of it (95%)","About half (50%)","Almost none (5%)"], correct:0},
+      {q:"When irrigation water evaporates and leaves behind minerals and salts that damage the soil, this process is called:", options:["Salinization","Eutrophication","Sublimation","Desalination"], correct:0},
+      {q:"On average, about how many gallons of water does a person in the U.S. use per day for all domestic purposes?", options:["About 173 gallons","About 25 gallons","About 500 gallons","About 50 gallons"], correct:0},
+      {q:"About what percentage of U.S. water use is for domestic purposes (drinking, bathing, etc.)?", options:["About 13%","About 42%","About 45%","About 81%"], correct:0}
+    ]},
+  { id:'ch14', num:'Station 2', title:'Water Pollution', icon:'🏭',
+    questions:[
+      {q:"Wastewater dumped from a factory pipe at one identifiable spot is:", options:["Point source pollution","Diffuse source pollution","Background pollution","Urban pollution"], correct:0},
+      {q:"Fertilizer runoff spread across many farm fields, not traceable to one spot, is:", options:["Diffuse source pollution","Point source pollution","Background pollution","Industrial pollution"], correct:0},
+      {q:"Pollution that occurs naturally, with no human cause, is called:", options:["Background pollution","Point source pollution","Diffuse source pollution","Thermal pollution"], correct:0},
+      {q:"Which of these is NOT one of the four major categories of industrial water pollution?", options:["Sediment pollution","Thermal pollution","Radioactive material","Organic waste"], correct:0},
+      {q:"Returning heated water to a stream or river is called:", options:["Thermal pollution","Organic pollution","Inorganic pollution","Radioactive pollution"], correct:0},
+      {q:"The test used to measure the oxygen demand caused by waste in water is the:", options:["BOD test","pH test","TDS test","Turbidity test"], correct:0},
+      {q:"A lake choked with algae from excess nutrients is described as:", options:["Eutrophic","Saline","Sublimated","Aerated"], correct:0},
+      {q:"Which macroinvertebrate signals very clean, pollution-intolerant water?", options:["Mayfly","Leech","Midge fly larva","Aquatic worm"], correct:0},
+      {q:"Which macroinvertebrate can survive even in heavily polluted water?", options:["Leech","Mayfly","Stonefly","Water penny"], correct:0},
+      {q:"A structure that cools heated water using the same idea as a car radiator is a:", options:["Cooling tower","Cooling lagoon","Reservoir","Aquifer"], correct:0},
+      {q:"Leaching from landfills commonly introduces which compounds into groundwater?", options:["Methane and ammonia","Silver iodide","Chlorine and fluoride","Nitrogen and oxygen"], correct:0},
+      {q:"Of chemical companies, steel manufacturing plants, and electric power plants, which contributes the largest share of thermal pollution?", options:["Electric power plants","Chemical companies","Steel manufacturing plants","All three equally"], correct:0},
+      {q:"In addition to power plants, radioactive waste can also come from:", options:["Hospitals, factories, and research laboratories","Only nuclear power plants","Farms and feedlots","Wastewater treatment plants"], correct:0},
+      {q:"In what year did the Three Mile Island nuclear accident occur?", options:["1979","1986","2011","1963"], correct:0},
+      {q:"In what year did the Chernobyl nuclear accident occur?", options:["1986","1979","2011","1953"], correct:0},
+      {q:"The 2011 nuclear accident at Fukushima, Japan was set off by which natural disaster?", options:["An earthquake and tsunami","A hurricane","A volcanic eruption","A drought"], correct:0},
+      {q:"Bacteria that decompose organic waste in water compete with fish for:", options:["Oxygen","Sunlight","Nitrogen","Space"], correct:0},
+      {q:"Inorganic industrial wastes, such as those from soap and paint manufacturing, are mainly controlled by:", options:["Prohibiting their dumping into water","Diluting them heavily before release","Adding chlorine to neutralize them","Storing them in cooling lagoons"], correct:0},
+      {q:"What is the recommended way to manage feedlot manure to protect water supplies?", options:["Stockpile it so bacteria can decompose it before spreading","Spread it immediately in large amounts on small areas","Wash it directly into the nearest stream","Burn it on-site"], correct:0},
+      {q:"Which macroinvertebrate group is described as 'moderately pollution tolerant,' including crayfish and dragonfly nymphs?", options:["Group 2","Group 1","Group 3","Group 4"], correct:0},
+      {q:"If a water sample contains large numbers of Group 1, Group 2, and Group 3 organisms, the water quality is probably:", options:["Excellent","Poor","Fair","Untestable"], correct:0}
+    ]},
+  { id:'ch16', num:'Station 3', title:'Water-Use Planning', icon:'🚰',
+    questions:[
+      {q:"The overall process of removing salt from ocean water is called:", options:["Desalination","Distillation","Electrodialysis","Percolation"], correct:0},
+      {q:"Which two processes make up membrane desalination?", options:["Reverse osmosis and electrodialysis","Flash distillation and vapor compression","Long-tube distillation and reverse osmosis","Cloud seeding and reverse osmosis"], correct:0},
+      {q:"Applying pressure to saltwater to force freshwater through a filter, leaving salt behind, describes:", options:["Reverse osmosis","Electrodialysis","Flash distillation","Vapor compression distillation"], correct:0},
+      {q:"Which of these is NOT one of the three main distillation methods?", options:["Reverse osmosis","Long-tube distillation","Vapor compression distillation","Flash distillation"], correct:0},
+      {q:"What chemical is most often used to seed clouds and encourage rain?", options:["Silver iodide","Sodium chloride","Copper sulfate","Ammonium nitrate"], correct:0},
+      {q:"A reservoir formed by removing soil from a level area, rather than damming a valley, is called an:", options:["Excavated reservoir","Impoundment reservoir","Cooling lagoon","Aquifer"], correct:0},
+      {q:"Besides storing water, what is a major second use of reservoirs?", options:["Reducing flood hazard","Producing thermal pollution","Increasing salinity","Causing eutrophication"], correct:0},
+      {q:"Cloud seeding can, at best, increase rainfall in a targeted area by about:", options:["20 percent","80 percent, reliably","5 percent, at most","It has no measurable effect"], correct:0},
+      {q:"The first Los Angeles Aqueduct, completed in 1913, ran for about how many miles?", options:["223 miles","37 miles","685 miles","98 miles"], correct:0},
+      {q:"Reusing water for non-drinking purposes, like flushing toilets or washing cars, is a form of:", options:["Water conservation","Desalination","Eutrophication","Weather modification"], correct:0},
+      {q:"Which is generally considered more valuable and less environmentally detrimental: a series of smaller upstream reservoirs, or one huge downstream dam?", options:["A series of smaller upstream reservoirs","One huge downstream dam","They are equally detrimental","Neither is used in practice"], correct:0},
+      {q:"What two commodities make up the most common cargo moved by water transport in the U.S.?", options:["Petroleum and coal products","Grain and livestock","Lumber and steel","Chemicals and plastics"], correct:0},
+      {q:"During World War II, merchant ships used which waterway to help avoid German submarines?", options:["The intracoastal waterway (ICW)","The Panama Canal","The Mississippi River","The Erie Canal"], correct:0},
+      {q:"The EPA's recommended limit for total dissolved solids (salinity) in drinking water is about:", options:["500 mg/L","35,000 mg/L","1,000 mg/L","100 mg/L"], correct:0},
+      {q:"About what is the average salinity of seawater, in milligrams per liter?", options:["About 35,000 mg/L","About 500 mg/L","About 1,000 mg/L","About 5,000 mg/L"], correct:0},
+      {q:"As of 2013, which country led the world in desalination capacity?", options:["Saudi Arabia","United States","Australia","Israel"], correct:0},
+      {q:"Besides making rain, silver iodide seeding has also been tested on:", options:["Hurricanes, to lower wind speeds","Wildfires, to reduce smoke","Droughts, to end them instantly","Earthquakes, to prevent them"], correct:0},
+      {q:"About how many gallons of water does a one-inch rainfall dump on a single acre of land?", options:["About 27,154 gallons","About 3,630 gallons","About 1,101 gallons","About 100,000 gallons"], correct:0},
+      {q:"When several towns along the same river each draw water upstream and release treated wastewater downstream, later towns are effectively:", options:["Recycling water that came from an upstream town","Creating entirely new freshwater","Practicing desalination","Causing background pollution only"], correct:0},
+      {q:"What is the main goal of runoff control techniques in urban areas facing water shortages?", options:["Collecting runoff so it can be used later","Sending all runoff straight to the ocean","Increasing the speed of runoff into rivers","Eliminating storm sewers entirely"], correct:0}
+    ]},
+  { id:'ch18', num:'Station 4', title:'Careers in Water & Air Management', icon:'🔬',
+    questions:[
+      {q:"Scientists who study the structure, composition, and history of earth's surface are called:", options:["Geologists","Hydrologists","Meteorologists","Limnologists"], correct:0},
+      {q:"A geophysicist who specializes in surface and underground water is called a:", options:["Hydrologist","Oceanographer","Geologist","Meteorologist"], correct:0},
+      {q:"The scientific study of oceans is called:", options:["Oceanography","Limnology","Hydrology","Geophysics"], correct:0},
+      {q:"The scientific study of inland waters, like lakes and rivers, is called:", options:["Limnology","Oceanography","Meteorology","Geology"], correct:0},
+      {q:"Atmospheric scientists who forecast weather are commonly known as:", options:["Meteorologists","Hydrologists","Geophysicists","Limnologists"], correct:0},
+      {q:"Someone who treats sewage to remove pollutants before it re-enters the water cycle is a:", options:["Wastewater treatment plant operator","Water treatment plant operator","Hydrologist","Geoscientist"], correct:0},
+      {q:"What is the typical minimum education for an entry-level geologist position?", options:["Bachelor's degree","High school diploma","Associate degree","PhD"], correct:0},
+      {q:"Which federal agency employs the largest share of the nation's meteorologists?", options:["National Weather Service (NOAA)","U.S. Forest Service","EPA","USDA"], correct:0},
+      {q:"The 1974 law that set standards for water fit for human consumption is the:", options:["Safe Drinking Water Act","Clean Water Act","Endangered Species Act","Lacey Act"], correct:0},
+      {q:"The 1972 law that raised pollution-control standards for treatment plants is the:", options:["Clean Water Act","Safe Drinking Water Act","Water Desalination Act","Endangered Species Act"], correct:0},
+      {q:"Name one of the three specialty areas a geologist may focus on.", options:["Earth material, earth processes, or earth history","Only earth material","Only earth history","Weather patterns"], correct:0},
+      {q:"A hydrologist looking for new groundwater reserves typically works closely with which specialist?", options:["A groundwater geologist","A meteorologist","An oceanographer","A wastewater operator"], correct:0},
+      {q:"Which industries often pay geologists higher salaries but offer less job security than government agencies?", options:["Petroleum and mining","Education and research","Water treatment","Agriculture"], correct:0},
+      {q:"According to 2010 Bureau of Labor Statistics data, about what was the median annual wage for hydrologists?", options:["About $75,690","About $40,770","About $87,780","About $139,390"], correct:0},
+      {q:"Which of these is one of the four types of meteorologists described, besides 'operational'?", options:["Climatologist","Hydrologist","Limnologist","Geoscientist"], correct:0},
+      {q:"About what percentage of U.S. atmospheric scientists work for the federal government, mostly with NOAA/the National Weather Service?", options:["About 36%","About 75%","About 12%","About 50%"], correct:0},
+      {q:"What 1996 law set national minimum standards for certifying water and wastewater treatment plant operators?", options:["The Safe Drinking Water Amendment","The Clean Water Act","The Lacey Act","The Endangered Species Act"], correct:0},
+      {q:"About what share of water/wastewater treatment plant operator jobs in 2010 were with local governments?", options:["About 75%","About 25%","About 50%","About 90%"], correct:0},
+      {q:"What was the projected employment growth for water and wastewater treatment plant operators between 2010 and 2020?", options:["About 12%","About 40%","About 2%","About 60%"], correct:0},
+      {q:"Limnologists study inland water systems such as lakes, rivers, ponds, and:", options:["Wetlands","Oceans","Glaciers only","Deserts"], correct:0}
+    ]},
+  { id:'ch24', num:'Station 5', title:'Fish & Wildlife in America', icon:'🦅',
+    questions:[
+      {q:"The area a species needs for shelter, food, water, and safety is its:", options:["Habitat","Range","Territory","Niche"], correct:0},
+      {q:"The maximum population a habitat can support long-term is its:", options:["Carrying capacity","Logistic limit","Population ceiling","Growth rate"], correct:0},
+      {q:"The curve showing population growth slowing as it nears the habitat's limit is the:", options:["Logistic curve","Carrying curve","Growth curve","Limiting curve"], correct:0},
+      {q:"A species in danger of extinction in all or most of its range is classified as:", options:["Endangered","Threatened","Rare","Extinct"], correct:0},
+      {q:"A species likely to become endangered in the foreseeable future is classified as:", options:["Threatened","Endangered","Extinct","Rare"], correct:0},
+      {q:"A species with no living members remaining anywhere is classified as:", options:["Extinct","Endangered","Threatened","Rare"], correct:0},
+      {q:"The first major federal wildlife protection law, passed in 1900, was the:", options:["Lacey Act","Endangered Species Act","Migratory Bird Treaty Act","Pittman-Robertson Act"], correct:0},
+      {q:"The 1973 law that greatly expanded protection for threatened and endangered species is the:", options:["Endangered Species Act","Lacey Act","Clean Water Act","Duck Stamp Act"], correct:0},
+      {q:"Which of these U.S. bird species actually went extinct in the early 1900s?", options:["Passenger pigeon","Bald eagle","Whooping crane","Prairie chicken"], correct:0},
+      {q:"Which bird is held up as a major conservation success story, removed from the endangered list in 2007?", options:["Bald eagle","Passenger pigeon","Ivory-billed woodpecker","Heath hen"], correct:0},
+      {q:"The small fish that became famous for blocking construction of the Tellico Dam was the:", options:["Snail darter","Devils Hole pupfish","Delta smelt","Cui-ui"], correct:0},
+      {q:"About how many different vertebrate species are found in the continental United States?", options:["Over 2,300","About 500","About 10,000","About 100"], correct:0},
+      {q:"In a study of hawk stomach contents used to disprove fears about poultry losses, what made up the largest share of their diet?", options:["Insects","Chickens","Rats and mice","Small birds"], correct:0},
+      {q:"For small animals like rabbits, the main limiting factor on population is usually:", options:["Predators","Hunting seasons","Disease only","Habitat size only"], correct:0},
+      {q:"For large animals like deer, since natural predators are limited by human activity, the limiting factor usually becomes:", options:["Hunting, starvation, or disease","Weather alone","Habitat size only","Migration"], correct:0},
+      {q:"Who introduced the bill that became the Lacey Act, and which president signed it into law in 1900?", options:["Congressman John Lacey; President William McKinley","Senator Al Gore; President Bill Clinton","Congressman Teddy Roosevelt; President Taft","Senator John Muir; President Wilson"], correct:0},
+      {q:"What nickname was given to the Endangered Species Committee created by the 1978 ESA amendments?", options:["The 'God Squad'","The 'Green Team'","The 'Extinction Board'","The 'Habitat Council'"], correct:0},
+      {q:"The 1978 'God Squad' committee was created largely in response to a legal fight over which dam and endangered fish?", options:["The Tellico Dam and the snail darter","The Hoover Dam and the pupfish","The Glen Canyon Dam and the trout","The Grand Coulee Dam and the salmon"], correct:0},
+      {q:"According to the U.S. Fish and Wildlife Service, about how low did the key deer population fall in 1957?", options:["As few as 27","About 800","About 5,000","About 100"], correct:0},
+      {q:"By 1963, about how many bald eagle nesting pairs remained in the lower 48 states?", options:["417","9,789","100,000","5,748"], correct:0},
+      {q:"Which banned pesticide was linked to thin eggshells that nearly wiped out the bald eagle?", options:["DDT","Silver iodide","Ammonia","Chlorine"], correct:0},
+      {q:"According to a 2010 U.S. Fish and Wildlife Service estimate, about how many whooping cranes existed worldwide?", options:["383","15","5,748","9,789"], correct:0},
+      {q:"In which state was year-round prairie chicken hunting legally allowed until 1937?", options:["Texas","Georgia","Kansas","Nebraska"], correct:0}
+    ]}
+];
+
+/* ---------------- State ---------------- */
+let state = {
+  screen:'welcome',   // welcome | stations | sessionPicker | quiz | results | teacher
+  name:'',
+  unitId:null,
+  activeQuestions:[],
+  qIndex:0,
+  answers:[],         // {qIndex, choiceIndex, correct}
+  locked:false,
+  bestScores:{},       // unitId -> {score,total}
+  teacherUnlocked:false
+};
+
+const app = document.getElementById('app');
+
+function shuffleArray(arr){
+  const copy = arr.slice();
+  for(let i = copy.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function sessionOptionsFor(unit){
+  const n = unit.questions.length;
+  const opts = [];
+  if(n > 10) opts.push({label:'Quick review — 10 random items', count:10});
+  if(n > 15) opts.push({label:'Quick review — 15 random items', count:15});
+  opts.push({label:`Full station — all ${n} items`, count:n});
+  return opts;
+}
+
+function sanitize(str){
+  return String(str).replace(/[^a-zA-Z0-9_\-]/g,'').slice(0,40) || 'student';
+}
+
+/* ---------------- Storage helpers ---------------- */
+async function saveAttempt(unit, score, total, missed){
+  const key = `attempt:${Date.now()}_${sanitize(state.name)}`;
+  const payload = {
+    name: state.name,
+    unitId: unit.id,
+    unitTitle: unit.title,
+    score, total,
+    date: new Date().toISOString(),
+    missed
+  };
+  try{
+    await window.storage.set(key, JSON.stringify(payload), true);
+  }catch(e){
+    console.error('Could not save attempt', e);
+  }
+}
+
+async function loadAllAttempts(){
+  try{
+    const listRes = await window.storage.list('attempt:', true);
+    if(!listRes || !listRes.keys) return [];
+    const results = [];
+    for(const k of listRes.keys){
+      try{
+        const r = await window.storage.get(k, true);
+        if(r && r.value){
+          results.push(JSON.parse(r.value));
+        }
+      }catch(e){ /* skip missing */ }
+    }
+    results.sort((a,b)=> new Date(b.date) - new Date(a.date));
+    return results;
+  }catch(e){
+    console.error('Could not list attempts', e);
+    return [];
+  }
+}
+
+async function loadBestScores(name){
+  const all = await loadAllAttempts();
+  const mine = all.filter(a=>a.name===name);
+  const best = {};
+  mine.forEach(a=>{
+    if(!best[a.unitId] || a.score/a.total > best[a.unitId].score/best[a.unitId].total){
+      best[a.unitId] = {score:a.score, total:a.total};
+    }
+  });
+  return best;
+}
+
+/* ---------------- Render ---------------- */
+function render(){
+  app.innerHTML = '';
+  app.appendChild(masthead());
+  if(state.screen==='welcome') app.appendChild(screenWelcome());
+  else if(state.screen==='stations') app.appendChild(screenStations());
+  else if(state.screen==='sessionPicker') app.appendChild(screenSessionPicker());
+  else if(state.screen==='quiz') app.appendChild(screenQuiz());
+  else if(state.screen==='results') app.appendChild(screenResults());
+  else if(state.screen==='teacherGate') app.appendChild(screenTeacherGate());
+  else if(state.screen==='teacher') app.appendChild(screenTeacher());
+
+  const onTeacherSide = state.screen==='teacher' || state.screen==='teacherGate';
+  const footBtn = document.createElement('button');
+  footBtn.className = 'footer-link';
+  footBtn.textContent = onTeacherSide ? '← Back to notebook' : 'Teacher log (view all results)';
+  footBtn.onclick = ()=>{
+    if(onTeacherSide){
+      state.screen = state.name ? 'stations' : 'welcome';
+    }else{
+      state.screen = state.teacherUnlocked ? 'teacher' : 'teacherGate';
+    }
+    render();
+  };
+  app.appendChild(footBtn);
+}
+
+function masthead(){
+  const div = document.createElement('div');
+  div.className = 'masthead';
+  div.innerHTML = `
+    <div class="masthead-top"><span>Ag &amp; Natural Resources</span><span>Field Notebook</span></div>
+    <h1 class="display">Watershed &amp; Wildlife Survey</h1>
+    <p class="sub">Water resources, pollution, and fish &amp; wildlife management — station review quizzes</p>
+  `;
+  return div;
+}
+
+function screenWelcome(){
+  const div = document.createElement('div');
+  div.className = 'panel';
+  div.innerHTML = `
+    <label class="field-label" for="nameInput">Enter your name to begin</label>
+    <input type="text" id="nameInput" placeholder="First and last name" autocomplete="off">
+    <div style="height:14px"></div>
+    <button class="btn" id="startBtn">Open notebook</button>
+  `;
+  div.querySelector('#startBtn').onclick = async ()=>{
+    const val = div.querySelector('#nameInput').value.trim();
+    if(!val){ div.querySelector('#nameInput').focus(); return; }
+    state.name = val;
+    state.bestScores = await loadBestScores(state.name);
+    state.screen = 'stations';
+    render();
+  };
+  div.querySelector('#nameInput').addEventListener('keydown', e=>{
+    if(e.key==='Enter') div.querySelector('#startBtn').click();
+  });
+  return div;
+}
+
+function screenStations(){
+  const wrap = document.createElement('div');
+
+  const nav = document.createElement('div');
+  nav.className = 'top-nav';
+  nav.innerHTML = `<span>Surveyor: <strong>${escapeHtml(state.name)}</strong></span>`;
+  const changeBtn = document.createElement('button');
+  changeBtn.className = 'link-btn';
+  changeBtn.textContent = 'not you?';
+  changeBtn.onclick = ()=>{ state.screen='welcome'; state.name=''; render(); };
+  nav.appendChild(changeBtn);
+  wrap.appendChild(nav);
+
+  const panel = document.createElement('div');
+  panel.className = 'panel';
+  panel.innerHTML = `<label class="field-label">Choose a station to review</label>`;
+  const grid = document.createElement('div');
+  grid.className = 'stations';
+
+  UNITS.forEach(u=>{
+    const card = document.createElement('button');
+    card.className = 'station-card';
+    const best = state.bestScores[u.id];
+    card.innerHTML = `
+      <span class="station-num">${u.num}</span>
+      <span class="station-title display">${u.icon} ${u.title}</span>
+      <span class="station-meta">${u.questions.length} items</span>
+      ${best ? `<span class="station-best">Best: ${best.score}/${best.total}</span>` : `<span class="station-meta">Not yet attempted</span>`}
+    `;
+    card.onclick = ()=>{
+      state.unitId = u.id;
+      state.screen = 'sessionPicker';
+      render();
+    };
+    grid.appendChild(card);
+  });
+  panel.appendChild(grid);
+  wrap.appendChild(panel);
+  return wrap;
+}
+
+function screenSessionPicker(){
+  const unit = currentUnit();
+  const wrap = document.createElement('div');
+
+  const nav = document.createElement('div');
+  nav.className = 'top-nav';
+  nav.innerHTML = `<span>${unit.num} — ${unit.title}</span>`;
+  const backBtn = document.createElement('button');
+  backBtn.className = 'link-btn';
+  backBtn.textContent = 'choose a different station';
+  backBtn.onclick = ()=>{ state.screen='stations'; render(); };
+  nav.appendChild(backBtn);
+  wrap.appendChild(nav);
+
+  const panel = document.createElement('div');
+  panel.className = 'panel';
+  panel.innerHTML = `<label class="field-label">${unit.icon} How much of this station would you like?</label>`;
+
+  sessionOptionsFor(unit).forEach(opt=>{
+    const btn = document.createElement('button');
+    btn.className = 'btn secondary';
+    btn.style.display = 'block';
+    btn.style.width = '100%';
+    btn.style.textAlign = 'left';
+    btn.style.marginBottom = '10px';
+    btn.textContent = opt.label;
+    btn.onclick = ()=>{
+      const pool = shuffleArray(unit.questions);
+      state.activeQuestions = pool.slice(0, opt.count);
+      state.qIndex = 0;
+      state.answers = [];
+      state.locked = false;
+      state.screen = 'quiz';
+      render();
+    };
+    panel.appendChild(btn);
+  });
+
+  wrap.appendChild(panel);
+  return wrap;
+}
+
+function currentUnit(){
+  return UNITS.find(u=>u.id===state.unitId);
+}
+
+function screenQuiz(){
+  const unit = currentUnit();
+  const pool = state.activeQuestions;
+  const q = pool[state.qIndex];
+  const wrap = document.createElement('div');
+
+  const nav = document.createElement('div');
+  nav.className = 'top-nav';
+  nav.innerHTML = `<span>${unit.num} — ${unit.title}</span>`;
+  const backBtn = document.createElement('button');
+  backBtn.className = 'link-btn';
+  backBtn.textContent = 'exit station';
+  backBtn.onclick = ()=>{ state.screen='stations'; render(); };
+  nav.appendChild(backBtn);
+  wrap.appendChild(nav);
+
+  // gauge
+  const correctSoFar = state.answers.filter(a=>a.correct).length;
+  const pct = Math.round((state.qIndex/pool.length)*100);
+  const gaugeWrap = document.createElement('div');
+  gaugeWrap.className = 'gauge-wrap';
+  gaugeWrap.innerHTML = `
+    <div class="gauge"><div class="gauge-ticks"></div><div class="gauge-fill" style="height:${pct}%"></div></div>
+    <div class="gauge-info">
+      <div class="q-count display">Item ${state.qIndex+1} of ${pool.length}</div>
+      <div class="score-live mono">Correct so far: ${correctSoFar}/${state.answers.length}</div>
+    </div>
+  `;
+  wrap.appendChild(gaugeWrap);
+
+  const card = document.createElement('div');
+  card.className = 'qcard';
+  card.innerHTML = `<div class="qnum">${unit.num} · Item ${state.qIndex+1}</div><div class="qtext">${escapeHtml(q.q)}</div>`;
+
+  const feedback = document.createElement('div');
+  feedback.className = 'feedback';
+
+  q.options.forEach((opt, idx)=>{
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = opt;
+    b.onclick = ()=>{
+      if(state.locked) return;
+      state.locked = true;
+      const isCorrect = idx === q.correct;
+      state.answers.push({qIndex:state.qIndex, choiceIndex:idx, correct:isCorrect});
+      // style all options
+      Array.from(card.querySelectorAll('.opt')).forEach((el,i)=>{
+        el.disabled = true;
+        if(i===q.correct) el.classList.add('correct');
+        else if(i===idx && !isCorrect) el.classList.add('incorrect');
+      });
+      feedback.textContent = isCorrect ? 'Correct.' : `Not quite — correct answer: ${q.options[q.correct]}`;
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'btn';
+      nextBtn.style.marginTop = '14px';
+      nextBtn.textContent = (state.qIndex === pool.length-1) ? 'See results' : 'Next item →';
+      nextBtn.onclick = async ()=>{
+        if(state.qIndex === pool.length-1){
+          await finishQuiz(unit);
+        }else{
+          state.qIndex++;
+          state.locked = false;
+          render();
+        }
+      };
+      card.appendChild(nextBtn);
+    };
+    card.appendChild(b);
+  });
+  card.appendChild(feedback);
+  wrap.appendChild(card);
+  return wrap;
+}
+
+async function finishQuiz(unit){
+  const pool = state.activeQuestions;
+  const score = state.answers.filter(a=>a.correct).length;
+  const total = pool.length;
+  const missed = state.answers
+    .filter(a=>!a.correct)
+    .map(a=>({
+      q: pool[a.qIndex].q,
+      correctAnswer: pool[a.qIndex].options[pool[a.qIndex].correct]
+    }));
+  await saveAttempt(unit, score, total, missed);
+  if(!state.bestScores[unit.id] || score/total > state.bestScores[unit.id].score/state.bestScores[unit.id].total){
+    state.bestScores[unit.id] = {score, total};
+  }
+  state.lastResult = {unit, score, total, missed};
+  state.screen = 'results';
+  render();
+}
+
+function screenResults(){
+  const {unit, score, total, missed} = state.lastResult;
+  const wrap = document.createElement('div');
+  const panel = document.createElement('div');
+  panel.className = 'panel';
+  const pctColor = score/total >= 0.8 ? 'var(--good)' : score/total >= 0.6 ? 'var(--gold)' : 'var(--bad)';
+  panel.innerHTML = `
+    <label class="field-label">${unit.num} — ${unit.title} · results</label>
+    <div class="score-big" style="color:${pctColor}">${score} / ${total}</div>
+    <div class="mono" style="color:var(--ink-soft)">Logged for ${escapeHtml(state.name)}</div>
+  `;
+  wrap.appendChild(panel);
+
+  if(missed.length){
+    const missPanel = document.createElement('div');
+    missPanel.className = 'panel';
+    missPanel.innerHTML = `<label class="field-label">Review these before retaking</label>`;
+    missed.forEach(m=>{
+      const item = document.createElement('div');
+      item.className = 'missed-item';
+      item.innerHTML = `<div class="m-q">${escapeHtml(m.q)}</div><div class="m-a">Correct answer: ${escapeHtml(m.correctAnswer)}</div>`;
+      missPanel.appendChild(item);
+    });
+    wrap.appendChild(missPanel);
+  }
+
+  const row = document.createElement('div');
+  row.className = 'row';
+  const retake = document.createElement('button');
+  retake.className = 'btn';
+  retake.textContent = 'Retake this station';
+  retake.onclick = ()=>{
+    state.screen='sessionPicker'; render();
+  };
+  const back = document.createElement('button');
+  back.className = 'btn secondary';
+  back.textContent = 'Choose another station';
+  back.onclick = ()=>{ state.screen='stations'; render(); };
+  row.appendChild(retake);
+  row.appendChild(back);
+  wrap.appendChild(row);
+  return wrap;
+}
+
+function screenTeacherGate(){
+  const wrap = document.createElement('div');
+  const panel = document.createElement('div');
+  panel.className = 'panel';
+  panel.innerHTML = `
+    <label class="field-label" for="passInput">Teacher passcode</label>
+    <input type="text" id="passInput" placeholder="Enter passcode" autocomplete="off" inputmode="text">
+    <div id="gateError" style="color:var(--bad); font-size:13px; margin-top:6px; min-height:18px;"></div>
+    <div style="height:10px"></div>
+    <button class="btn" id="gateBtn">Unlock teacher log</button>
+  `;
+  const submit = ()=>{
+    const val = panel.querySelector('#passInput').value;
+    if(val === TEACHER_PASSCODE){
+      state.teacherUnlocked = true;
+      state.screen = 'teacher';
+      render();
+    }else{
+      panel.querySelector('#gateError').textContent = 'Incorrect passcode.';
+      panel.querySelector('#passInput').value = '';
+      panel.querySelector('#passInput').focus();
+    }
+  };
+  panel.querySelector('#gateBtn').onclick = submit;
+  panel.querySelector('#passInput').addEventListener('keydown', e=>{
+    if(e.key==='Enter') submit();
+  });
+  wrap.appendChild(panel);
+  return wrap;
+}
+
+function screenTeacher(){
+  const wrap = document.createElement('div');
+  const panel = document.createElement('div');
+  panel.className = 'panel';
+  panel.innerHTML = `<label class="field-label">Teacher log — all logged attempts</label><p class="empty-note">Loading...</p>`;
+  wrap.appendChild(panel);
+
+  loadAllAttempts().then(all=>{
+    panel.innerHTML = `<label class="field-label">Teacher log — all logged attempts</label>`;
+    if(!all.length){
+      panel.innerHTML += `<p class="empty-note">No attempts logged yet. Results appear here once students complete a station.</p>`;
+      return;
+    }
+    const note = document.createElement('p');
+    note.className = 'empty-note';
+    note.textContent = 'This log is shared and visible to anyone using this notebook.';
+    panel.appendChild(note);
+
+    const table = document.createElement('table');
+    table.className = 'ledger mono';
+    table.innerHTML = `<thead><tr><th>Student</th><th>Station</th><th>Score</th><th>Date</th></tr></thead>`;
+    const tbody = document.createElement('tbody');
+    all.forEach(a=>{
+      const pct = a.score/a.total;
+      const badgeClass = pct>=0.8?'high':pct>=0.6?'mid':'low';
+      const tr = document.createElement('tr');
+      const d = new Date(a.date);
+      tr.innerHTML = `
+        <td>${escapeHtml(a.name)}</td>
+        <td>${escapeHtml(a.unitTitle)}</td>
+        <td><span class="badge ${badgeClass}">${a.score}/${a.total}</span></td>
+        <td>${d.toLocaleDateString()} ${d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    panel.appendChild(table);
+
+    const resetBtn = document.createElement('button');
+    resetBtn.className = 'btn secondary small';
+    resetBtn.style.marginTop = '14px';
+    resetBtn.textContent = 'Clear all logged results';
+    resetBtn.onclick = async ()=>{
+      if(!confirm('This permanently clears every logged attempt for every student. Continue?')) return;
+      try{
+        const listRes = await window.storage.list('attempt:', true);
+        if(listRes && listRes.keys){
+          for(const k of listRes.keys){
+            await window.storage.delete(k, true);
+          }
+        }
+      }catch(e){ console.error(e); }
+      render();
+      // re-render teacher screen after clear
+      state.screen='teacher';
+      render();
+    };
+    panel.appendChild(resetBtn);
+  });
+
+  return wrap;
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+render();
+</script>
+</body>
+</html>
